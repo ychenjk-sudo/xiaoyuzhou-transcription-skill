@@ -149,7 +149,8 @@ fetch_result() {
     local output_file="$2"
     
     log_info "下载转录结果..."
-    curl -sL "$result_url" > "$output_file"
+    HTTPS_URL="${result_url/http:/https:}"
+    curl -sL "$HTTPS_URL" > "$output_file"
     log_info "已保存到: $output_file"
 }
 
