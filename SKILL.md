@@ -1,15 +1,14 @@
 ---
 name: xiaoyuzhou-transcription
 description: "Transcribe 小宇宙 (Xiaoyuzhou) podcast episodes to text with structured summaries. Extracts audio from a 小宇宙 link, runs Qwen ASR transcription, formats a speaker-segmented verbatim transcript, and generates key-point summaries and Q&A. Use when a user shares a 小宇宙 podcast link, requests 播客转录 (podcast transcription), 音频转文字 (audio-to-text), 逐字稿 (verbatim transcript), or 播客内容总结 (podcast content summary)."
-user-invocable: true
-triggers:
-  - "小宇宙"
-  - "播客转录"
-  - "音频转文字"
-  - "逐字稿"
-  - "播客内容总结"
-  - "xiaoyuzhou"
-  - "podcast transcription"
+version: 1.1.0
+author: ychenjk-sudo
+license: MIT
+platforms: [linux, macos]
+metadata:
+  hermes:
+    tags: [podcast, transcription, xiaoyuzhou, asr, qwen, chinese]
+    related_skills: []
 ---
 
 # 小宇宙播客转录与总结
@@ -18,7 +17,7 @@ Transcribe 小宇宙 podcast episodes into structured Markdown: speaker-segmente
 
 ## Prerequisites
 
-- **Environment variable**: `QWEN_API_KEY` — 阿里云 DashScope API Key (required)
+- **Environment variable**: `QWEN_API_KEY` — 阿里云 DashScope API Key (required for Qwen ASR)
 - **Dependencies**: `curl`, `jq`, `python3`
 
 ## Workflow
@@ -53,7 +52,36 @@ Read the formatted transcript, then generate:
 
 ### Step 4: Assemble final output
 
-Merge the summary and verbatim transcript into one Markdown file saved to `/workspace/podcasts/[播客名称].md`. See `README.md` for the full output template.
+Merge the summary and verbatim transcript into one Markdown file saved to `~/podcasts/[播客名称].md`. Structure:
+
+```markdown
+# [播客名称] [期号]｜[标题]
+
+**播客链接**: https://www.xiaoyuzhoufm.com/episode/xxxxx
+**主播**: [主播名]（[身份介绍]）
+**嘉宾**: [嘉宾名]（[身份介绍]）
+
+---
+
+## 📌 核心要点
+
+### 1. [主题一]
+- 要点内容
+
+---
+
+## ❓ 关键问答
+
+### Q1: [问题]？
+[回答内容]
+
+---
+
+## 📝 逐字稿
+
+**说话人** [00:00:00]
+段落内容...
+```
 
 **Validation**: Ensure the final file contains all three sections (核心要点, 关键问答, 逐字稿) before reporting success.
 
@@ -61,4 +89,5 @@ Merge the summary and verbatim transcript into one Markdown file saved to `/work
 
 - Long episodes (1 h+) may take 2–10 min to transcribe; the script polls with a 1-hour timeout
 - Speaker identification relies on content markers, not model-based diarization
-- Summary quality depends on the OpenClaw session model in use
+- Summary quality depends on the agent's session model capabilities
+- The output directory `~/podcasts/` is created automatically if it doesn't exist
